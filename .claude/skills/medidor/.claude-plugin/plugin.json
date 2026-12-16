@@ -1,0 +1,6 @@
+{
+  "name": "medidor",
+  "version": "0.1.0",
+  "description": "Muestra encima del mensaje los tokens que gasta esta sesión de Claude Code",
+  "types": "./types/index.d.ts"
+}

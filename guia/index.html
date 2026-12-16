@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crea mi agente</title>
+<style>
+:root{--noche:#0b121a;--pared:#111d2b;--tinta:#f2f6fa;--tenue:#9fb2c6;--azul:#4a5cff;--hondo:#1b2a8a;--menta:#9ed9cb;--linea:#27394d;--aviso:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--noche);color:var(--tinta);font:17px/1.5 "Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:baseline;padding:22px clamp(16px,4vw,56px) 0}
+header strong{font-size:20px}header span{color:var(--tenue)}
+.escalera{position:relative;display:grid;grid-template-columns:repeat(8,1fr);align-items:end;height:374px;margin:0 clamp(16px,4vw,56px);--alto:26px}
+.escalon{position:relative;height:calc(68px + var(--n)*var(--alto));background:var(--pared);border-top:4px solid var(--linea);padding:10px 10px 0;transition:background .6s,border-color .6s;overflow:hidden}
+.escalon b{display:block;font-size:22px;line-height:1.1;color:var(--tenue)}
+.escalon span{font-size:14px;line-height:1.2;color:var(--tenue)}
+.escalon.hecho{background:var(--hondo);border-color:var(--menta)}.escalon.hecho b,.escalon.hecho span{color:var(--menta)}
+.escalon.aqui{background:var(--azul);border-color:#fff}.escalon.aqui b,.escalon.aqui span{color:#fff}
+#agente{position:absolute;width:74px;height:84px;left:calc((var(--p) - .5)*12.5%);bottom:calc(68px + (var(--p) - 1)*var(--alto));transform:translateX(-50%);transition:left .9s cubic-bezier(.5,0,.2,1),bottom .9s cubic-bezier(.3,1.5,.6,1)}
+#agente .ojos{animation:mirar 5s infinite}@keyframes mirar{0%,44%,100%{transform:none}50%,70%{transform:translateX(4px)}47%{transform:scaleY(.1);transform-origin:0 34px}}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);padding:34px clamp(16px,4vw,56px) 56px;border-top:4px solid var(--linea)}
+h1{font-size:clamp(28px,3.4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.texto{max-width:54ch;margin:0;color:#d5e0ea}
+.turno{margin:22px 0;padding:14px 18px;border-left:5px solid var(--aviso);background:#1c2430}.turno small{display:block;color:var(--aviso);font-size:14px}
+.enlaces{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+a{color:var(--menta)}.enlaces a{padding:9px 14px;border:2px solid var(--menta);border-radius:8px;text-decoration:none;font-weight:600}.enlaces a:hover{background:var(--menta);color:var(--noche)}
+form{margin:0 0 18px}label{display:block;font-weight:600;margin-bottom:6px}.fila{display:flex;flex-wrap:wrap;gap:8px}
+input{flex:1 1 220px;min-width:0;padding:11px 12px;font:inherit;color:var(--tinta);background:#070c12;border:2px solid var(--linea);border-radius:8px}
+button{font:inherit;font-weight:600;padding:11px 16px;border:0;border-radius:8px;background:var(--azul);color:#fff;cursor:pointer}button.suave{background:var(--linea)}button:hover{filter:brightness(1.15)}
+:focus-visible{outline:3px solid var(--aviso);outline-offset:2px}
+.nota{font-size:15px;color:var(--tenue);margin:6px 0 0}.nota.ok{color:var(--menta)}.nota.mal{color:var(--aviso)}
+figure{margin:0}figcaption{color:var(--tenue);font-size:15px;margin-top:8px}
+svg{display:block;width:100%;height:auto}
+.cable{stroke:var(--linea);stroke-width:3;fill:none;transition:stroke .6s}.cable.on{stroke:var(--menta)}
+.nodo rect{fill:var(--pared);stroke:var(--linea);stroke-width:2.5;transition:fill .6s,stroke .6s}.nodo text{fill:var(--tenue);font-size:17px;font-weight:600;text-anchor:middle}.nodo .sub{font-size:13px;font-weight:400}
+.nodo.on rect{fill:var(--hondo);stroke:var(--menta)}.nodo.on text{fill:var(--tinta)}.nodo.aqui rect{fill:var(--azul);stroke:#fff}.nodo.aqui text{fill:#fff}
+.pulso{fill:var(--aviso);visibility:hidden}.pulso.on{visibility:visible}
+@media(max-width:820px){main{grid-template-columns:1fr}.escalera{height:254px;--alto:15px}.escalon{padding:8px 4px 0;text-align:center}.escalon span{display:none}#agente{width:48px;height:55px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pulso{display:none}}
+</style>
+</head>
+<body>
+<header><strong id="nombre">Tu agente</strong><span id="cuenta"></span></header>
+<section class="escalera" id="escalera" aria-label="Progreso">
+  <svg id="agente" viewBox="0 0 74 84" aria-hidden="true"><path d="M37 4v10" stroke="#9ed9cb" stroke-width="4"/><circle cx="37" cy="5" r="5" fill="#ffd166"/><rect x="8" y="14" width="58" height="42" rx="13" fill="#f2f6fa"/><rect x="15" y="23" width="44" height="22" rx="9" fill="#0b121a"/><g class="ojos" fill="#9ed9cb"><circle cx="28" cy="34" r="5"/><circle cx="46" cy="34" r="5"/></g><path d="M20 60h34l5 16H15z" fill="#9ed9cb"/><path d="M26 76v8M48 76v8" stroke="#f2f6fa" stroke-width="7"/></svg>
+</section>
+<main>
+  <section aria-live="polite">
+    <h1 id="titulo"></h1><p class="texto" id="texto"></p>
+    <div class="turno" id="turno"><small>Ahora</small><span id="frase"></span></div>
+    <div class="enlaces" id="enlaces"></div>
+    <div id="claves"></div>
+  </section>
+  <figure>
+    <svg id="mapa" viewBox="0 0 640 430" role="img" aria-label="Mapa de las piezas de tu agente"></svg>
+    <figcaption>Cada pieza se enciende cuando pasas por ella.</figcaption>
+  </figure>
+</main>
+<script nonce="__NONCE__">
+const PASE = "__PASE__";
+const $ = (id) => document.getElementById(id);
+const nuevo = (t, props = {}, ...hijos) => { const e = Object.assign(document.createElement(t), props); e.append(...hijos); return e; };
+const NS = "http://www.w3.org/2000/svg";
+const svg = (t, at, texto) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); if (texto) e.textContent = texto; return e; };
+
+const NODOS = {
+  persona: [90, 60, "Tu cliente", "quien escribe"], web: [90, 180, "Chat web", "tu prueba privada"], whatsapp: [90, 300, "WhatsApp", "con Zernio"],
+  agente: [320, 120, "Tu agente", "sus instrucciones"], vercel: [320, 250, "Vercel", "la nube"], seguridad: [320, 370, "Seguridad", "claves y límites"],
+  claude: [550, 60, "Claude", "el cerebro"], neon: [550, 180, "Neon", "la memoria"], herramientas: [550, 300, "Herramientas", "citas y avisos"], negocio: [550, 390, "Tu negocio", "gasto y resultados"],
+};
+const CABLES = [["persona", "web"], ["web", "agente"], ["whatsapp", "vercel"], ["agente", "claude"], ["agente", "neon"], ["agente", "vercel"], ["vercel", "herramientas"], ["vercel", "seguridad"], ["herramientas", "negocio"]];
+const mapa = $("mapa"), cajas = {}, cables = [];
+CABLES.forEach(([a, b], i) => {
+  const [x1, y1] = NODOS[a], [x2, y2] = NODOS[b], m = (x1 + x2) / 2;
+  const d = x1 === x2 ? `M${x1} ${y1}V${y2}` : `M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`;
+  const linea = svg("path", { d, class: "cable" }), pulso = svg("circle", { r: 5, class: "pulso" });
+  pulso.append(svg("animateMotion", { dur: `${2 + (i % 3) * .5}s`, repeatCount: "indefinite", path: d }));
+  mapa.append(linea, pulso); cables.push([a, b, linea, pulso]);
+});
+for (const id in NODOS) {
+  const [x, y, t, s] = NODOS[id], g = svg("g", { class: "nodo" });
+  g.append(svg("rect", { x: x - 78, y: y - 30, width: 156, height: 60, rx: 10 }), svg("text", { x, y: y - 2 }, t), svg("text", { x, y: y + 17, class: "sub" }, s));
+  mapa.append(g); cajas[id] = g;
+}
+
+const CLAVES = {
+  ANTHROPIC_API_KEY: ["Tu clave de Claude", "Empieza por sk-ant-"],
+  DATABASE_URL: ["La dirección de Neon", "Empieza por postgresql://"],
+  CHAT_CLAVE: ["Contraseña de tu chat privado", "12 caracteres o más", true],
+  ZERNIO_API_KEY: ["Tu clave de Zernio", "Solo si vas a usar WhatsApp o avisos por email"],
+  ZERNIO_WEBHOOK_SECRET: ["Secreto del webhook", "Pega el mismo valor en Zernio al crear el webhook", true],
+  GOOGLE_SERVICE_ACCOUNT_JSON: ["El archivo JSON de Google", "Abre el archivo, copia todo y pégalo. Solo si usa tu calendario"],
+};
+function formulario(nombre) {
+  const [titulo, pista, crear] = CLAVES[nombre];
+  const campo = nuevo("input", { type: "password", id: nombre, autocomplete: "off", spellcheck: false, required: true });
+  const nota = nuevo("p", { className: "nota" });
+  const fila = nuevo("div", { className: "fila" }, campo);
+  if (crear) fila.append(nuevo("button", { type: "button", className: "suave", textContent: "Crear una", onclick() {
+    const letras = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    campo.type = "text"; campo.value = [...crypto.getRandomValues(new Uint8Array(24))].map((n) => letras[n % letras.length]).join("");
+    campo.select(); nota.className = "nota mal"; nota.textContent = "Cópiala y guárdala ahora. Después de guardarla no se vuelve a mostrar.";
+  } }));
+  fila.append(nuevo("button", { textContent: "Guardar" }));
+  const f = nuevo("form", {}, nuevo("label", { htmlFor: nombre, textContent: titulo }), fila, nota);
+  f.dataset.clave = nombre; f.pista = pista; f.nota = nota;
+  f.onsubmit = async (ev) => {
+    ev.preventDefault();
+    try {
+      const r = await fetch("/clave", { method: "POST", headers: { "Content-Type": "application/json", "x-pase": PASE }, body: JSON.stringify({ nombre, valor: campo.value }) });
+      const d = await r.json();
+      if (!r.ok) { nota.className = "nota mal"; nota.textContent = d.error; return; }
+      campo.value = ""; campo.type = "password"; f.tocada = false; antes = ""; ver();
+    } catch { nota.className = "nota mal"; nota.textContent = "La guía está parada. Pide a tu IA que la abra otra vez."; }
+  };
+  campo.oninput = () => { f.tocada = true; };
+  return f;
+}
+
+let pintado = 0;
+function pintar(e) {
+  const p = e.pasos[e.paso - 1], total = e.pasos.length;
+  $("nombre").textContent = e.agente ? (e.trabajo ? `${e.agente}: ${e.trabajo}` : e.agente) : "Tu agente";
+  $("cuenta").textContent = e.terminado ? "Escalera completada" : `Escalón ${e.paso} de ${total}`;
+  const caja = $("escalera");
+  if (caja.children.length === 1) e.pasos.forEach((x) => { const s = nuevo("div", {}, nuevo("b", { textContent: x.id }), nuevo("span", { textContent: x.nombre })); s.style.setProperty("--n", x.id - 1); s.title = x.nombre; caja.append(s); });
+  [...caja.children].slice(1).forEach((s, i) => { const n = i + 1; s.className = "escalon " + (e.terminado || n < e.paso ? "hecho" : n === e.paso ? "aqui" : ""); s.ariaCurrent = n === e.paso ? "step" : null; });
+  $("agente").style.setProperty("--p", e.paso);
+  $("titulo").textContent = e.terminado ? "Tu agente ya está en marcha" : p.titulo;
+  $("texto").textContent = p.texto;
+  $("turno").hidden = !e.frase; $("turno").style.display = e.frase ? "" : "none"; $("frase").textContent = e.frase;
+  if (pintado !== e.paso || $("enlaces").dataset.url !== e.url) {
+    const enlaces = [...p.enlaces]; if (e.url) enlaces.unshift(["Abrir mi agente", e.url + "/chat"], ["Ver el gasto", e.url + "/uso"]);
+    $("enlaces").replaceChildren(...enlaces.map(([t, href]) => nuevo("a", { href, textContent: t, target: "_blank", rel: "noreferrer" })));
+    $("enlaces").dataset.url = e.url;
+  }
+  if (pintado !== e.paso) $("claves").replaceChildren(...p.claves.map(formulario));
+  for (const f of $("claves").children) if (!f.tocada && !f.querySelector("input").value) {
+    const ok = e.claves[f.dataset.clave]; f.nota.className = "nota" + (ok ? " ok" : ""); f.nota.textContent = ok ? "Guardada en tu ordenador. Pega otra si quieres cambiarla." : f.pista;
+  }
+  pintado = e.paso;
+  const activos = new Set(e.pasos.filter((x) => x.id <= e.paso).flatMap((x) => x.nodos));
+  for (const id in cajas) cajas[id].setAttribute("class", "nodo" + (activos.has(id) ? " on" : "") + (!e.terminado && p.nodos.includes(id) ? " aqui" : ""));
+  for (const [a, b, linea, pulso] of cables) { const on = activos.has(a) && activos.has(b); linea.classList.toggle("on", on); pulso.classList.toggle("on", on); }
+}
+let antes = "";
+async function ver() {
+  try { const t = await (await fetch("/estado")).text(); if (t !== antes) pintar(JSON.parse(antes = t)); }
+  catch { $("cuenta").textContent = "Guía en pausa"; antes = ""; }
+}
+ver(); setInterval(ver, 1500);
+</script>
+</body>
+</html>

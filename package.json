@@ -1,0 +1,42 @@
+{
+  "name": "crea-mi-agente",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Crea tu propio agente de IA con la ayuda de tu IA de código y déjalo respondiendo en Vercel.",
+  "scripts": {
+    "preparar": "node scripts/preparar.mjs",
+    "guia": "node guia/servidor.mjs",
+    "paso": "node guia/paso.mjs",
+    "ajustar": "node scripts/ajustar.mjs",
+    "desplegar": "node scripts/desplegar.mjs",
+    "borrar-persona": "tsx --env-file-if-exists=.env.local scripts/borrar-persona.ts",
+    "gasto": "tsx --env-file-if-exists=.env.local scripts/ver-gasto.ts",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "probar": "tsx --env-file-if-exists=.env.local scripts/probar-agente.ts",
+    "db:crear": "tsx --env-file-if-exists=.env.local scripts/crear-tablas.ts",
+    "comprobar": "tsx --env-file-if-exists=.env.local scripts/comprobar-config.ts",
+    "diagrama": "node scripts/generar-diagrama.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "@neondatabase/serverless": "^1.2.2",
+    "google-auth-library": "^11.4.1",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}

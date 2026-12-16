@@ -1,0 +1,11 @@
+# Lo que nunca se sube a Vercel. Las claves llegan por «npm run desplegar», no dentro de un archivo.
+.env
+.env.*
+.guia
+MI-AGENTE.md
+.claude
+.git
+.next
+node_modules
+guia/index.html
+*.log

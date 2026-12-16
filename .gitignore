@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+.vercel/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo
+
+# La guía y tus notas: se quedan en tu ordenador
+.guia/
+MI-AGENTE.md
